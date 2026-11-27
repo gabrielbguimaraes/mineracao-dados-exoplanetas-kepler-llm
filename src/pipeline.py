@@ -798,6 +798,7 @@ def call_gemini_api(
 ) -> tuple[str, str]:
     """Salva o prompt, consulta a API Gemini usando .env e salva a resposta em Markdown."""
     from google import genai
+    from google.genai import types
 
     out_dir = Path(outputs_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -805,7 +806,7 @@ def call_gemini_api(
     prompt_path = out_dir / "prompt_llm.txt"
     prompt_path.write_text(prompt, encoding="utf-8")
 
-    load_dotenv(dotenv_path=env_path, override=False)
+    load_dotenv(dotenv_path=env_path, override=True)
     api_key = os.getenv("GEMINI_API_KEY") or os.getenv("API_KEY")
     if not api_key or "coloque_sua_chave" in api_key:
         raise RuntimeError(
@@ -813,47 +814,80 @@ def call_gemini_api(
             "Configure GEMINI_API_KEY no .env antes de executar esta etapa."
         )
 
-    primary_model = os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip()
+    primary_model = os.getenv("GEMINI_MODEL", "gemini-3.8-flash").strip()
     candidate_models = list(
         dict.fromkeys(
             [
                 primary_model,
-                "gemini-2.5-flash",
+                "gemini-3.8-flash",
+                "gemini-3.5-flash-lite",
                 "gemini-flash-latest",
-                "gemini-3.1-flash-lite",
             ]
         )
     )
 
-    client = genai.Client(api_key=api_key)
+    client = genai.Client(
+        api_key=api_key,
+        http_options=types.HttpOptions(api_version="v1beta", timeout=35000),
+    )
     last_error: Exception | None = None
 
     for model_name in candidate_models:
-        for attempt, wait_s in enumerate((2, 5, 10), start=1):
+        for attempt, wait_s in enumerate((2, 3), start=1):
             try:
-                if hasattr(client, "models") and hasattr(client.models, "generate_content"):
+                response = None
+                if hasattr(client, "interactions") and hasattr(client.interactions, "create"):
+                    try:
+                        response = client.interactions.create(
+                            model=model_name,
+                            input=prompt,
+                        )
+                    except Exception as inter_exc:  # noqa: BLE001
+                        inter_msg = str(inter_exc).lower()
+                        if hasattr(client, "models") and hasattr(client.models, "generate_content") and any(
+                            tok in inter_msg for tok in ("400", "404", "not found", "unsupported", "invalid")
+                        ):
+                            response = client.models.generate_content(
+                                model=model_name,
+                                contents=prompt,
+                            )
+                        else:
+                            raise
+                else:
                     response = client.models.generate_content(
                         model=model_name,
                         contents=prompt,
                     )
-                else:
-                    response = client.interactions.create(
-                        model=model_name,
-                        input=prompt,
-                    )
                 text = _extract_gemini_text(response)
                 answer_path = out_dir / "resposta_llm.md"
-                answer_content = (
-                    f"<!-- Modelo utilizado: {model_name} -->\n\n"
-                    f"{text}\n"
-                )
+                if model_name == primary_model:
+                    header_comment = f"<!-- Modelo utilizado: {model_name} -->"
+                else:
+                    header_comment = (
+                        f"<!-- Modelo configurado: {primary_model} | "
+                        f"Modelo efetivo (fallback apos erro transitorio): {model_name} -->"
+                    )
+                answer_content = f"{header_comment}\n\n{text}\n"
                 answer_path.write_text(answer_content, encoding="utf-8")
                 return text, model_name
             except Exception as exc:  # noqa: BLE001
                 last_error = exc
                 msg = str(exc).lower()
-                transient = any(tok in msg for tok in ("503", "429", "unavailable", "resource_exhausted", "overloaded"))
-                if transient and attempt < 3:
+                transient = any(
+                    tok in msg
+                    for tok in (
+                        "503",
+                        "504",
+                        "429",
+                        "unavailable",
+                        "deadline_exceeded",
+                        "timeout",
+                        "timed out",
+                        "resource_exhausted",
+                        "overloaded",
+                    )
+                )
+                if transient and attempt < 2:
                     time.sleep(wait_s)
                     continue
                 break

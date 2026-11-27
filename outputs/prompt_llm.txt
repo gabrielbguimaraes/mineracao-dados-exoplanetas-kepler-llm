@@ -22,7 +22,7 @@ Organize sua resposta exatamente nas seguintes seções:
 === RESUMO ESTRUTURADO DA MINERAÇÃO DE DADOS — EXOPLANETAS KEPLER (KOI) ===
 
 1. ESCOPO E LIMPEZA DOS DADOS
-- Fonte: Download direto da NASA Exoplanet Archive (TAP API)
+- Fonte: Arquivo local existente (data/kepler_koi.csv)
 - Total bruto no catálogo KOI: 9564 registros
 - Distribuição koi_disposition: {'FALSE POSITIVE': 4839, 'CONFIRMED': 2748, 'CANDIDATE': 1977}
 - Exoplanetas CONFIRMED antes da limpeza: 2748

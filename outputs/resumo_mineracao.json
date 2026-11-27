@@ -3,7 +3,7 @@
     "projeto": "Mineração de Dados e Análise de Similaridade e Outliers em Perfis Físicos de Exoplanetas da Missão Kepler com Apoio de LLM",
     "aluno": "João Gabriel Barros Guimarães",
     "curso": "6º DSM — FATEC São José dos Campos",
-    "fonte_dados": "Download direto da NASA Exoplanet Archive (TAP API)",
+    "fonte_dados": "Arquivo local existente (data/kepler_koi.csv)",
     "arquivo_dados": "data\\kepler_koi.csv",
     "dados_publicos_sem_pii": true
   },
