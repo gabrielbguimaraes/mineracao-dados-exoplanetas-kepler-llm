@@ -1,69 +1,50 @@
-Você é um astrofísico e cientista de dados colaborando na interpretação final de um projeto acadêmico de Mineração de Dados.
+Você é um comunicador científico e cientista de dados explicando os resultados de uma análise chamada "Caça aos Gêmeos da Terra" para uma banca de graduação em Tecnologia da Informação (TI).
 
-### CONTEXTO
-Os dados abaixo não são registros brutos em CSV: eles são exclusivamente o resumo numérico estruturado produzido por um pipeline Python (limpeza, transformação logarítmica, padronização com StandardScaler, detecção de outliers com IQR e Isolation Forest, e análise de similaridade via Distância Euclidiana) sobre exoplanetas confirmados do catálogo cumulativo KOI da missão Kepler (NASA).
+### REGRAS OBRIGATÓRIAS
+1. Use EXCLUSIVAMENTE os números, nomes de planetas e estatísticas presentes no resumo abaixo.
+2. NÃO invente nenhum número, distância, temperatura, massa ou planeta que não esteja explicitamente no resumo.
+3. Escreva em português do Brasil, em linguagem clara, engajadora e acessível para alunos e professores de TI.
+4. Extensão obrigatória: produza uma resposta objetiva e bem estruturada entre **250 e 350 palavras** (para facilitar a leitura e conferência durante a apresentação).
 
-### LIMITES OBRIGATÓRIOS (SIGA À RISCA)
-1. Interprete SOMENTE os números, nomes de exoplanetas e estatísticas fornecidos no resumo abaixo.
-2. NUNCA invente medições, massas, composições químicas confirmadas, descobertas externas ou exoplanetas que não estejam explicitamente listados no resumo.
-3. Quando levantar explicações astrofísicas (como regimes de Júpiteres quentes, super-Terras, sub-Netunos, planetas de período ultracurto ou estrelas hospedeiras frias/quentes), deixe explícito que são hipóteses interpretativas compatíveis com os 5 parâmetros observados (período, raio, temperatura de equilíbrio, insolação e temperatura estelar).
-4. Responda em português do Brasil, de forma técnica, clara e bem estruturada em Markdown.
+### ESTRUTURA ESPERADA
+- **1. Os Gêmeos da Terra:** destaque o campeão e os Top 5 encontrados comparando tamanho (× Terra), temperatura (°C) e duração do ano (dias) com a nossa Terra (1,0× Terra, 15 °C, 365,25 dias), mencionando também o par mais parecido entre si.
+- **2. Mundos Extremos (Outliers):** contraste a maioria dos exoplanetas com os 3 mundos mais distantes do centróide e o total capturado pelo IQR e Isolation Forest.
+- **3. Insight Rápido para a Apresentação:** conclua em 2 frases explicando o que esses números revelam sobre o catálogo Kepler (incluindo o viés de detecção de planetas próximos de suas estrelas).
 
-### SAÍDA ESPERADA
-Organize sua resposta exatamente nas seguintes seções:
-1. **Síntese dos Padrões Gerais do Catálogo Filtrado**: interprete as tendências centrais (média vs. mediana, assimetria) e o significado da discrepância entre IQR e Isolation Forest.
-2. **Interpretação Astrofísica dos Top 5 Pares Mais Semelhantes**: explique por que esses pares ficaram próximos no espaço físico padronizado (quais regimes planetários e estelares compartilham).
-3. **Interpretação Astrofísica dos Outliers Extremos e Mais Afastados do Centróide**: analise os perfis extremos encontrados pelo Isolation Forest e pela distância ao centróide (por exemplo, gigantes quentes, corpos frios de longo período, planetas ultra-irradiados ou raios atípicos).
-4. **Limitações Metodológicas e Viés Observacional**: discuta brevemente como a seleção de features e o método de trânsito da missão Kepler influenciam esses padrões.
-5. **Perguntas Futuras para Investigação**: proponha 4 perguntas objetivas para próximos estudos com este catálogo.
-
-### RESUMO NUMÉRICO GERADO PELO PYTHON
+### RESUMO ESTRUTURADO GERADO PELO PYTHON
 ```text
-=== RESUMO ESTRUTURADO DA MINERAÇÃO DE DADOS — EXOPLANETAS KEPLER (KOI) ===
+=== RESUMO CONSOLIDADO — CAÇA AOS GÊMEOS DA TERRA (KEPLER / NASA) ===
 
-1. ESCOPO E LIMPEZA DOS DADOS
-- Fonte: Arquivo local existente (data/kepler_koi.csv)
+1. ESCOPO E LIMPEZA
 - Total bruto no catálogo KOI: 9564 registros
-- Distribuição koi_disposition: {'FALSE POSITIVE': 4839, 'CONFIRMED': 2748, 'CANDIDATE': 1977}
 - Exoplanetas CONFIRMED antes da limpeza: 2748
-- Registros após limpeza (sem duplicidades de kepoi_name, NaNs ou valores <= 0): 2746
-- Registros removidos na limpeza: 2 (0.07%)
+- Exoplanetas CONFIRMED analisados após limpeza: 2746 (99.93%)
+- Referência da Terra (não entra nas estatísticas/fit): tamanho=1.0 x Terra, temperatura=15.0 °C, ano=365.25 dias
 
-2. ESTATÍSTICAS DESCRITIVAS DOS 5 ATRIBUTOS FÍSICOS (VALORES ORIGINAIS)
-- koi_period (Período Orbital (dias)): média=27.9106, mediana=11.3556, Q1=5.1146, Q3=26.3544, min=0.3418, max=1071.2326, skewness=7.5249
-- koi_prad (Raio Planetário (R⊕)): média=2.8619, mediana=2.16, Q1=1.51, Q3=2.92, min=0.27, max=77.76, skewness=8.7972
-- koi_teq (Temperatura de Equilíbrio (K)): média=831.8066, mediana=777.0, Q1=554.0, Q3=1024.75, min=129.0, max=3559.0, skewness=1.1501
-- koi_insol (Fluxo de Insolação (S⊕)): média=329.3695, mediana=86.2, Q1=22.21, Q3=260.5275, min=0.07, max=37958.27, skewness=18.9353
-- koi_steff (Temperatura Efetiva Estelar (K)): média=5481.2509, mediana=5617.5, Q1=5167.0, Q3=5929.0, min=2703.0, max=9565.0, skewness=-0.9243
+2. ESTATÍSTICAS DOS EXOPLANETAS CONFIRMADOS (ESCALA HUMANA)
+- Tamanho (x Terra): média=2.86, mediana=2.16, Q1=1.51, Q3=2.92, min=0.27, max=77.76
+- Temperatura (°C): média=558.66, mediana=503.85, Q1=280.85, Q3=751.6, min=-144.15, max=3285.85
+- Duração do Ano (dias): média=27.91, mediana=11.36, Q1=5.11, Q3=26.35, min=0.34, max=1071.23
 
-3. DETECÇÃO DE OUTLIERS (IQR vs. ISOLATION FOREST)
-- Transformação antes do escalonamento: log10 em ['koi_period', 'koi_prad', 'koi_insol'], seguido de StandardScaler nas 5 features.
-- Outliers IQR (ao menos 1 variável): 888 / 2746
-- Outliers IQR (ao menos 2 variáveis): 180
-- Outliers IQR (ao menos 3 variáveis): 15
-- Contagem IQR por variável: koi_period=297, koi_prad=230, koi_teq=74, koi_insol=324, koi_steff=161
-- Outliers Isolation Forest (contamination=0.05, random_state=42): 138
-- Interseção (marcados por ambos IQR e Isolation Forest): 133 (96.38% dos outliers do Isolation Forest)
+3. TOP 5 GÊMEOS DA TERRA (MENOR DISTÂNCIA EUCLIDIANA ATÉ A TERRA)
+- #1 Kepler-452 b (KOI: K07016.01): distancia=0.3916, tamanho=1.09 x Terra, temperatura=-53.15 °C, ano=384.85 dias
+- #2 Kepler-1536 b (KOI: K03975.01): distancia=0.6425, tamanho=2.89 x Terra, temperatura=-107.15 °C, ano=364.75 dias
+- #3 Kepler-1600 b (KOI: K04385.02): distancia=0.7177, tamanho=2.96 x Terra, temperatura=-64.15 °C, ano=386.37 dias
+- #4 Kepler-289 e (KOI: K01353.03): distancia=0.8439, tamanho=2.94 x Terra, temperatura=12.85 °C, ano=330.07 dias
+- #5 Kepler-1634 b (KOI: K05581.01): distancia=0.9759, tamanho=4.27 x Terra, temperatura=8.85 °C, ano=374.88 dias
 
-4. TOP 5 OUTLIERS MAIS EXTREMOS (MENOR SCORE NO ISOLATION FOREST)
-- #1 Kepler-13 b (KOI: K00013.01 | iso_score=-0.159288 | IQR=['koi_prad', 'koi_teq', 'koi_insol', 'koi_steff']): período=1.7636 d, raio=21.42 R⊕, teq=3559.0 K, insol=37958.27 S⊕, steff=9107.0 K
-- #2 Kepler-1517 b (KOI: K03728.01 | iso_score=-0.13546 | IQR=['koi_prad', 'koi_teq', 'koi_insol', 'koi_steff']): período=5.5461 d, raio=22.27 R⊕, teq=2336.0 K, insol=7027.09 S⊕, steff=7358.0 K
-- #3 Kepler-167 e (KOI: K00490.02 | iso_score=-0.113529 | IQR=['koi_period', 'koi_prad']): período=1071.2326 d, raio=9.27 R⊕, teq=129.0 K, insol=0.07 S⊕, steff=4799.0 K
-- #4 Kepler-1171 b (KOI: K02276.01 | iso_score=-0.113275 | IQR=['koi_teq', 'koi_insol', 'koi_steff']): período=1.4426 d, raio=2.67 R⊕, teq=2700.0 K, insol=12557.23 S⊕, steff=7216.0 K
-- #5 Kepler-1649 c (KOI: K03138.02 | iso_score=-0.10387 | IQR=['koi_steff']): período=19.5353 d, raio=0.53 R⊕, teq=161.0 K, insol=0.16 S⊕, steff=2703.0 K
+4. PAR DE EXOPLANETAS MAIS SEMELHANTE ENTRE SI
+- Kepler-115 b (K00159.02) vs. Kepler-1438 b (K03141.01) | distancia=0.003036
+  • Kepler-115 b: tamanho=1.24 x Terra, temp=1215.85 °C, ano=2.4 dias
+  • Kepler-1438 b: tamanho=1.24 x Terra, temp=1216.85 °C, ano=2.32 dias
 
-5. TOP 5 PARES DE EXOPLANETAS MAIS SEMELHANTES (DISTÂNCIA EUCLIDIANA > 0 NO ESPAÇO PADRONIZADO)
-- Par #1 (dist=0.011863): Kepler-245 e (K00869.04) [P=3.2198d, R=1.69R⊕, Teq=998.0K, Insol=234.93S⊕, Teff*=5103.0K] VS Kepler-305 e (K01563.03) [P=3.2054d, R=1.7R⊕, Teq=1000.0K, Insol=236.11S⊕, Teff*=5103.0K]
-- Par #2 (dist=0.030985): Kepler-236 b (K00817.02) [P=8.2956d, R=1.82R⊕, Teq=469.0K, Insol=11.39S⊕, Teff*=3747.0K] VS Kepler-353 c (K02036.01) [P=8.411d, R=1.8R⊕, Teq=472.0K, Insol=11.71S⊕, Teff*=3757.0K]
-- Par #3 (dist=0.036703): Kepler-380 b (K02333.01) [P=3.9308d, R=1.2R⊕, Teq=1317.0K, Insol=711.45S⊕, Teff*=6038.0K] VS Kepler-402 b (K02722.03) [P=4.0288d, R=1.21R⊕, Teq=1311.0K, Insol=699.45S⊕, Teff*=6052.0K]
-- Par #4 (dist=0.037354): Kepler-308 c (K01593.02) [P=15.3825d, R=2.14R⊕, Teq=714.0K, Insol=61.61S⊕, Teff*=5896.0K] VS Kepler-1334 b (K02745.01) [P=15.6459d, R=2.18R⊕, Teq=710.0K, Insol=60.08S⊕, Teff*=5896.0K]
-- Par #5 (dist=0.038683): Kepler-834 b (K01404.01) [P=13.3239d, R=1.26R⊕, Teq=378.0K, Insol=4.83S⊕, Teff*=3751.0K] VS Kepler-186 d (K00571.02) [P=13.343d, R=1.29R⊕, Teq=379.0K, Insol=4.87S⊕, Teff*=3751.0K]
+5. OUTLIERS / MUNDOS EXTREMOS (IQR vs. ISOLATION FOREST)
+- Outliers IQR (ao menos 1 variável): 525 / 2746 (tamanho=230, temperatura=74, ano=297)
+- Outliers Isolation Forest (5%): 138
+- Interseção (marcados por ambos): 138 (100.0% dos outliers do Isolation Forest)
 
-6. DISTÂNCIA AO CENTRÓIDE GERAL E TOP 5 EXOPLANETAS MAIS AFASTADOS
-- Distância ao centróide: média=1.96826, mediana=1.707792, Q3=2.595197, máxima=10.422677
-- #1 Kepler-13 b (KOI: K00013.01 | dist_centroide=10.422677): período=1.7636 d, raio=21.42 R⊕, teq=3559.0 K, insol=37958.27 S⊕, steff=9107.0 K
-- #2 Kepler-1547 b (KOI: K04072.01 | dist_centroide=7.402637): período=0.693 d, raio=2.24 R⊕, teq=3186.0 K, insol=24240.83 S⊕, steff=6105.0 K
-- #3 Kepler-1517 b (KOI: K03728.01 | dist_centroide=6.644935): período=5.5461 d, raio=22.27 R⊕, teq=2336.0 K, insol=7027.09 S⊕, steff=7358.0 K
-- #4 Kepler-1171 b (KOI: K02276.01 | dist_centroide=6.469844): período=1.4426 d, raio=2.67 R⊕, teq=2700.0 K, insol=12557.23 S⊕, steff=7216.0 K
-- #5 Kepler-1115 b (KOI: K02138.01 | dist_centroide=6.417411): período=23.5541 d, raio=2.33 R⊕, teq=1381.0 K, insol=859.63 S⊕, steff=9565.0 K
+6. TOP 3 MUNDOS EXTREMOS MAIS DISTANTES DO CENTRÓIDE GERAL
+- #1 Kepler-470 b (KOI: K00129.01): distancia_centroide=22.0745, tamanho=77.76 x Terra, temperatura=1211.85 °C, ano=24.67 dias
+- #2 Kepler-167 e (KOI: K00490.02): distancia_centroide=18.6457, tamanho=9.27 x Terra, temperatura=-144.15 °C, ano=1071.23 dias
+- #3 Kepler-1704 b (KOI: K00375.01): distancia_centroide=17.2352, tamanho=10.81 x Terra, temperatura=-50.15 °C, ano=988.88 dias
 ```
