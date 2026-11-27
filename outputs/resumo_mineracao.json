@@ -1,0 +1,562 @@
+{
+  "metadados": {
+    "projeto": "Mineração de Dados e Análise de Similaridade e Outliers em Perfis Físicos de Exoplanetas da Missão Kepler com Apoio de LLM",
+    "aluno": "João Gabriel Barros Guimarães",
+    "curso": "6º DSM — FATEC São José dos Campos",
+    "fonte_dados": "Download direto da NASA Exoplanet Archive (TAP API)",
+    "arquivo_dados": "data\\kepler_koi.csv",
+    "dados_publicos_sem_pii": true
+  },
+  "auditoria_dados": {
+    "total_bruto": 9564,
+    "colunas_brutas": 10,
+    "distribuicao_disposition": {
+      "FALSE POSITIVE": 4839,
+      "CONFIRMED": 2748,
+      "CANDIDATE": 1977
+    },
+    "total_confirmados_bruto": 2748,
+    "registros_antes_limpeza": 2748,
+    "registros_apos_limpeza": 2746,
+    "registros_removidos": 2,
+    "percentual_mantido": 99.93,
+    "duplicidades_linha_inteira": 0,
+    "duplicidades_kepoi_name": 0,
+    "kepid_compartilhados_multiplanetarios": 773,
+    "nulos_por_feature": {
+      "koi_period": 0,
+      "koi_prad": 2,
+      "koi_teq": 2,
+      "koi_insol": 1,
+      "koi_steff": 2
+    },
+    "nulos_por_identificador": {
+      "kepid": 0,
+      "kepoi_name": 0,
+      "kepler_name": 2
+    },
+    "linhas_com_nan_em_features": 2,
+    "valores_nao_positivos_por_feature": {
+      "koi_period": 0,
+      "koi_prad": 0,
+      "koi_teq": 0,
+      "koi_insol": 0,
+      "koi_steff": 0
+    },
+    "linhas_com_valor_nao_positivo": 0
+  },
+  "selecao_atributos": {
+    "identificadores": [
+      "kepid",
+      "kepoi_name",
+      "kepler_name"
+    ],
+    "features_numericas": [
+      "koi_period",
+      "koi_prad",
+      "koi_teq",
+      "koi_insol",
+      "koi_steff"
+    ],
+    "descricoes": {
+      "koi_period": "Período Orbital (dias)",
+      "koi_prad": "Raio Planetário (R⊕)",
+      "koi_teq": "Temperatura de Equilíbrio (K)",
+      "koi_insol": "Fluxo de Insolação (S⊕)",
+      "koi_steff": "Temperatura Efetiva Estelar (K)"
+    }
+  },
+  "estatisticas_descritivas": {
+    "koi_period": {
+      "media": 27.9106,
+      "desvio_padrao": 56.5375,
+      "minimo": 0.3418,
+      "q1": 5.1146,
+      "mediana": 11.3556,
+      "q3": 26.3544,
+      "iqr": 21.2398,
+      "maximo": 1071.2326,
+      "assimetria_skewness": 7.5249
+    },
+    "koi_prad": {
+      "media": 2.8619,
+      "desvio_padrao": 3.404,
+      "minimo": 0.27,
+      "q1": 1.51,
+      "mediana": 2.16,
+      "q3": 2.92,
+      "iqr": 1.41,
+      "maximo": 77.76,
+      "assimetria_skewness": 8.7972
+    },
+    "koi_teq": {
+      "media": 831.8066,
+      "desvio_padrao": 378.181,
+      "minimo": 129.0,
+      "q1": 554.0,
+      "mediana": 777.0,
+      "q3": 1024.75,
+      "iqr": 470.75,
+      "maximo": 3559.0,
+      "assimetria_skewness": 1.1501
+    },
+    "koi_insol": {
+      "media": 329.3695,
+      "desvio_padrao": 1132.4499,
+      "minimo": 0.07,
+      "q1": 22.21,
+      "mediana": 86.2,
+      "q3": 260.5275,
+      "iqr": 238.3175,
+      "maximo": 37958.27,
+      "assimetria_skewness": 18.9353
+    },
+    "koi_steff": {
+      "media": 5481.2509,
+      "desvio_padrao": 671.2893,
+      "minimo": 2703.0,
+      "q1": 5167.0,
+      "mediana": 5617.5,
+      "q3": 5929.0,
+      "iqr": 762.0,
+      "maximo": 9565.0,
+      "assimetria_skewness": -0.9243
+    }
+  },
+  "transformacao": {
+    "colunas_log10": [
+      "koi_period",
+      "koi_prad",
+      "koi_insol"
+    ],
+    "colunas_lineares": [
+      "koi_teq",
+      "koi_steff"
+    ],
+    "skewness_antes_log10": {
+      "koi_period": 7.5249,
+      "koi_prad": 8.7972,
+      "koi_teq": 1.1501,
+      "koi_insol": 18.9353,
+      "koi_steff": -0.9243
+    },
+    "skewness_apos_log10": {
+      "koi_period": 0.2544,
+      "koi_prad": 1.0407,
+      "koi_teq": 1.1501,
+      "koi_insol": -0.258,
+      "koi_steff": -0.9243
+    },
+    "media_pos_scaler": {
+      "koi_period": -0.0,
+      "koi_prad": 0.0,
+      "koi_teq": 0.0,
+      "koi_insol": 0.0,
+      "koi_steff": -0.0
+    },
+    "desvio_pos_scaler": {
+      "koi_period": 1.0,
+      "koi_prad": 1.0,
+      "koi_teq": 1.0,
+      "koi_insol": 1.0,
+      "koi_steff": 1.0
+    }
+  },
+  "deteccao_outliers": {
+    "parametros_isolation_forest": {
+      "n_estimators": 200,
+      "contamination": 0.05,
+      "random_state": 42
+    },
+    "iqr_por_variavel": {
+      "koi_period": {
+        "q1": 5.1146,
+        "q3": 26.3544,
+        "iqr": 21.2398,
+        "limite_inferior": -26.745,
+        "limite_superior": 58.2141,
+        "qtd_outliers_iqr": 297,
+        "pct_outliers_iqr": 10.82
+      },
+      "koi_prad": {
+        "q1": 1.51,
+        "q3": 2.92,
+        "iqr": 1.41,
+        "limite_inferior": -0.605,
+        "limite_superior": 5.035,
+        "qtd_outliers_iqr": 230,
+        "pct_outliers_iqr": 8.38
+      },
+      "koi_teq": {
+        "q1": 554.0,
+        "q3": 1024.75,
+        "iqr": 470.75,
+        "limite_inferior": -152.125,
+        "limite_superior": 1730.875,
+        "qtd_outliers_iqr": 74,
+        "pct_outliers_iqr": 2.69
+      },
+      "koi_insol": {
+        "q1": 22.21,
+        "q3": 260.5275,
+        "iqr": 238.3175,
+        "limite_inferior": -335.2663,
+        "limite_superior": 618.0038,
+        "qtd_outliers_iqr": 324,
+        "pct_outliers_iqr": 11.8
+      },
+      "koi_steff": {
+        "q1": 5167.0,
+        "q3": 5929.0,
+        "iqr": 762.0,
+        "limite_inferior": 4024.0,
+        "limite_superior": 7072.0,
+        "qtd_outliers_iqr": 161,
+        "pct_outliers_iqr": 5.86
+      }
+    },
+    "comparacao": {
+      "total_registros": 2746,
+      "iqr_ao_menos_1_variavel": 888,
+      "iqr_ao_menos_2_variaveis": 180,
+      "iqr_ao_menos_3_variaveis": 15,
+      "isolation_forest_outliers": 138,
+      "intersecao_ambos_metodos": 133,
+      "exclusivos_iqr": 755,
+      "exclusivos_isolation_forest": 5,
+      "taxa_concordancia_iso_em_iqr_pct": 96.38
+    },
+    "top5_outliers_isolation_forest": [
+      {
+        "kepid": 9941662,
+        "kepoi_name": "K00013.01",
+        "kepler_name": "Kepler-13 b",
+        "planet_label": "Kepler-13 b",
+        "koi_period": 1.7636,
+        "koi_prad": 21.42,
+        "koi_teq": 3559.0,
+        "koi_insol": 37958.27,
+        "koi_steff": 9107.0,
+        "rank": 1,
+        "iso_score": -0.159288,
+        "iqr_variaveis_marcadas": [
+          "koi_prad",
+          "koi_teq",
+          "koi_insol",
+          "koi_steff"
+        ],
+        "iqr_qtd_variaveis": 4
+      },
+      {
+        "kepid": 7515679,
+        "kepoi_name": "K03728.01",
+        "kepler_name": "Kepler-1517 b",
+        "planet_label": "Kepler-1517 b",
+        "koi_period": 5.5461,
+        "koi_prad": 22.27,
+        "koi_teq": 2336.0,
+        "koi_insol": 7027.09,
+        "koi_steff": 7358.0,
+        "rank": 2,
+        "iso_score": -0.13546,
+        "iqr_variaveis_marcadas": [
+          "koi_prad",
+          "koi_teq",
+          "koi_insol",
+          "koi_steff"
+        ],
+        "iqr_qtd_variaveis": 4
+      },
+      {
+        "kepid": 3239945,
+        "kepoi_name": "K00490.02",
+        "kepler_name": "Kepler-167 e",
+        "planet_label": "Kepler-167 e",
+        "koi_period": 1071.2326,
+        "koi_prad": 9.27,
+        "koi_teq": 129.0,
+        "koi_insol": 0.07,
+        "koi_steff": 4799.0,
+        "rank": 3,
+        "iso_score": -0.113529,
+        "iqr_variaveis_marcadas": [
+          "koi_period",
+          "koi_prad"
+        ],
+        "iqr_qtd_variaveis": 2
+      },
+      {
+        "kepid": 3458028,
+        "kepoi_name": "K02276.01",
+        "kepler_name": "Kepler-1171 b",
+        "planet_label": "Kepler-1171 b",
+        "koi_period": 1.4426,
+        "koi_prad": 2.67,
+        "koi_teq": 2700.0,
+        "koi_insol": 12557.23,
+        "koi_steff": 7216.0,
+        "rank": 4,
+        "iso_score": -0.113275,
+        "iqr_variaveis_marcadas": [
+          "koi_teq",
+          "koi_insol",
+          "koi_steff"
+        ],
+        "iqr_qtd_variaveis": 3
+      },
+      {
+        "kepid": 6444896,
+        "kepoi_name": "K03138.02",
+        "kepler_name": "Kepler-1649 c",
+        "planet_label": "Kepler-1649 c",
+        "koi_period": 19.5353,
+        "koi_prad": 0.53,
+        "koi_teq": 161.0,
+        "koi_insol": 0.16,
+        "koi_steff": 2703.0,
+        "rank": 5,
+        "iso_score": -0.10387,
+        "iqr_variaveis_marcadas": [
+          "koi_steff"
+        ],
+        "iqr_qtd_variaveis": 1
+      }
+    ]
+  },
+  "similaridade_e_centroide": {
+    "total_pares_avaliados": 3768885,
+    "pares_distancia_zero": 0,
+    "distancia_pares_estatisticas": {
+      "min_positiva": 0.011863,
+      "mediana": 2.601318,
+      "media": 2.815241,
+      "maxima": 16.041017
+    },
+    "distancia_centroide_estatisticas": {
+      "minima": 0.237766,
+      "mediana": 1.707792,
+      "media": 1.96826,
+      "q3": 2.595197,
+      "maxima": 10.422677
+    },
+    "top5_pares_mais_semelhantes": [
+      {
+        "rank": 1,
+        "distancia_euclidiana": 0.011863,
+        "indice_a": 138,
+        "indice_b": 634,
+        "planeta_a": {
+          "kepid": 6948054,
+          "kepoi_name": "K00869.04",
+          "kepler_name": "Kepler-245 e",
+          "planet_label": "Kepler-245 e",
+          "koi_period": 3.2198,
+          "koi_prad": 1.69,
+          "koi_teq": 998.0,
+          "koi_insol": 234.93,
+          "koi_steff": 5103.0
+        },
+        "planeta_b": {
+          "kepid": 5219234,
+          "kepoi_name": "K01563.03",
+          "kepler_name": "Kepler-305 e",
+          "planet_label": "Kepler-305 e",
+          "koi_period": 3.2054,
+          "koi_prad": 1.7,
+          "koi_teq": 1000.0,
+          "koi_insol": 236.11,
+          "koi_steff": 5103.0
+        }
+      },
+      {
+        "rank": 2,
+        "distancia_euclidiana": 0.030985,
+        "indice_a": 81,
+        "indice_b": 801,
+        "planeta_a": {
+          "kepid": 4725681,
+          "kepoi_name": "K00817.02",
+          "kepler_name": "Kepler-236 b",
+          "planet_label": "Kepler-236 b",
+          "koi_period": 8.2956,
+          "koi_prad": 1.82,
+          "koi_teq": 469.0,
+          "koi_insol": 11.39,
+          "koi_steff": 3747.0
+        },
+        "planeta_b": {
+          "kepid": 6382217,
+          "kepoi_name": "K02036.01",
+          "kepler_name": "Kepler-353 c",
+          "planet_label": "Kepler-353 c",
+          "koi_period": 8.411,
+          "koi_prad": 1.8,
+          "koi_teq": 472.0,
+          "koi_insol": 11.71,
+          "koi_steff": 3757.0
+        }
+      },
+      {
+        "rank": 3,
+        "distancia_euclidiana": 0.036703,
+        "indice_a": 1310,
+        "indice_b": 1588,
+        "planeta_a": {
+          "kepid": 11121752,
+          "kepoi_name": "K02333.01",
+          "kepler_name": "Kepler-380 b",
+          "planet_label": "Kepler-380 b",
+          "koi_period": 3.9308,
+          "koi_prad": 1.2,
+          "koi_teq": 1317.0,
+          "koi_insol": 711.45,
+          "koi_steff": 6038.0
+        },
+        "planeta_b": {
+          "kepid": 7673192,
+          "kepoi_name": "K02722.03",
+          "kepler_name": "Kepler-402 b",
+          "planet_label": "Kepler-402 b",
+          "koi_period": 4.0288,
+          "koi_prad": 1.21,
+          "koi_teq": 1311.0,
+          "koi_insol": 699.45,
+          "koi_steff": 6052.0
+        }
+      },
+      {
+        "rank": 4,
+        "distancia_euclidiana": 0.037354,
+        "indice_a": 760,
+        "indice_b": 1639,
+        "planeta_a": {
+          "kepid": 5289854,
+          "kepoi_name": "K01593.02",
+          "kepler_name": "Kepler-308 c",
+          "planet_label": "Kepler-308 c",
+          "koi_period": 15.3825,
+          "koi_prad": 2.14,
+          "koi_teq": 714.0,
+          "koi_insol": 61.61,
+          "koi_steff": 5896.0
+        },
+        "planeta_b": {
+          "kepid": 12456601,
+          "kepoi_name": "K02745.01",
+          "kepler_name": "Kepler-1334 b",
+          "planet_label": "Kepler-1334 b",
+          "koi_period": 15.6459,
+          "koi_prad": 2.18,
+          "koi_teq": 710.0,
+          "koi_insol": 60.08,
+          "koi_steff": 5896.0
+        }
+      },
+      {
+        "rank": 5,
+        "distancia_euclidiana": 0.038683,
+        "indice_a": 536,
+        "indice_b": 2097,
+        "planeta_a": {
+          "kepid": 8874090,
+          "kepoi_name": "K01404.01",
+          "kepler_name": "Kepler-834 b",
+          "planet_label": "Kepler-834 b",
+          "koi_period": 13.3239,
+          "koi_prad": 1.26,
+          "koi_teq": 378.0,
+          "koi_insol": 4.83,
+          "koi_steff": 3751.0
+        },
+        "planeta_b": {
+          "kepid": 8120608,
+          "kepoi_name": "K00571.02",
+          "kepler_name": "Kepler-186 d",
+          "planet_label": "Kepler-186 d",
+          "koi_period": 13.343,
+          "koi_prad": 1.29,
+          "koi_teq": 379.0,
+          "koi_insol": 4.87,
+          "koi_steff": 3751.0
+        }
+      }
+    ],
+    "top5_mais_afastados_centroide": [
+      {
+        "kepid": 9941662,
+        "kepoi_name": "K00013.01",
+        "kepler_name": "Kepler-13 b",
+        "planet_label": "Kepler-13 b",
+        "koi_period": 1.7636,
+        "koi_prad": 21.42,
+        "koi_teq": 3559.0,
+        "koi_insol": 37958.27,
+        "koi_steff": 9107.0,
+        "rank": 1,
+        "distancia_ao_centroide": 10.422677,
+        "iso_score": -0.159288,
+        "iso_outlier": true
+      },
+      {
+        "kepid": 6755944,
+        "kepoi_name": "K04072.01",
+        "kepler_name": "Kepler-1547 b",
+        "planet_label": "Kepler-1547 b",
+        "koi_period": 0.693,
+        "koi_prad": 2.24,
+        "koi_teq": 3186.0,
+        "koi_insol": 24240.83,
+        "koi_steff": 6105.0,
+        "rank": 2,
+        "distancia_ao_centroide": 7.402637,
+        "iso_score": -0.090427,
+        "iso_outlier": true
+      },
+      {
+        "kepid": 7515679,
+        "kepoi_name": "K03728.01",
+        "kepler_name": "Kepler-1517 b",
+        "planet_label": "Kepler-1517 b",
+        "koi_period": 5.5461,
+        "koi_prad": 22.27,
+        "koi_teq": 2336.0,
+        "koi_insol": 7027.09,
+        "koi_steff": 7358.0,
+        "rank": 3,
+        "distancia_ao_centroide": 6.644935,
+        "iso_score": -0.13546,
+        "iso_outlier": true
+      },
+      {
+        "kepid": 3458028,
+        "kepoi_name": "K02276.01",
+        "kepler_name": "Kepler-1171 b",
+        "planet_label": "Kepler-1171 b",
+        "koi_period": 1.4426,
+        "koi_prad": 2.67,
+        "koi_teq": 2700.0,
+        "koi_insol": 12557.23,
+        "koi_steff": 7216.0,
+        "rank": 4,
+        "distancia_ao_centroide": 6.469844,
+        "iso_score": -0.113275,
+        "iso_outlier": true
+      },
+      {
+        "kepid": 5022828,
+        "kepoi_name": "K02138.01",
+        "kepler_name": "Kepler-1115 b",
+        "planet_label": "Kepler-1115 b",
+        "koi_period": 23.5541,
+        "koi_prad": 2.33,
+        "koi_teq": 1381.0,
+        "koi_insol": 859.63,
+        "koi_steff": 9565.0,
+        "rank": 5,
+        "distancia_ao_centroide": 6.417411,
+        "iso_score": -0.009439,
+        "iso_outlier": true
+      }
+    ]
+  }
+}
