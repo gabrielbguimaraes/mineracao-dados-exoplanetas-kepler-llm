@@ -1,6 +1,6 @@
 <!-- Modelo configurado: gemini-3.8-flash | Modelo efetivo (fallback apos erro transitorio): gemini-3.5-flash-lite -->
 
-Olá, banca! Como cientista de dados e comunicador científico, apresento os resultados do pipeline "Caça aos Gêmeos da Terra", que analisou o catálogo Kepler da NASA com 2746 exoplanetas confirmados após a limpeza.
+Como cientista de dados e comunicador científico, apresento os resultados do pipeline "Caça aos Gêmeos da Terra", que analisou o catálogo Kepler da NASA com 2746 exoplanetas confirmados após a limpeza.
 
 ### 1. Os Gêmeos da Terra
 Comparando nossa Terra (1,0× Terra, 15 °C, 365,25 dias) via distância euclidiana, o grande campeão como nosso gêmeo #1 é o **Kepler-452 b** (tamanho=1,09× Terra, temperatura=-53,15 °C, ano=384,85 dias). Os **Top 5** completam-se com: 
