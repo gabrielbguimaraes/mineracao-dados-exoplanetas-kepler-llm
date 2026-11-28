@@ -10,8 +10,11 @@ from __future__ import annotations
 
 import json
 import os
+import re
+import ssl
 import sys
 import time
+import warnings
 from pathlib import Path
 from typing import Any
 
@@ -803,7 +806,12 @@ def call_gemini_api(
     outputs_dir: str | Path = "outputs",
     env_path: str | Path = ".env",
 ) -> tuple[str, str]:
-    """Salva prompt_llm.txt, consulta a API Gemini via .env e salva resposta_llm.md."""
+    """Salva prompt_llm.txt, consulta a API Gemini via .env e salva resposta_llm.md.
+
+    Inclui retries para falhas transitórias de rede/SSL no Windows (ex.:
+    ``[SSL: UNEXPECTED_EOF_WHILE_READING]``) e fallback seguro para o cache
+    em ``outputs/resposta_llm.md`` caso a conexão externa esteja bloqueada.
+    """
     from google import genai
     from google.genai import types
 
@@ -812,29 +820,26 @@ def call_gemini_api(
 
     prompt_path = out_dir / "prompt_llm.txt"
     prompt_path.write_text(prompt, encoding="utf-8")
+    answer_path = out_dir / "resposta_llm.md"
 
     load_dotenv(dotenv_path=env_path, override=True)
     api_key = os.getenv("GEMINI_API_KEY") or os.getenv("API_KEY")
     if not api_key or "coloque_sua_chave" in api_key:
+        if answer_path.exists() and answer_path.read_text(encoding="utf-8").strip():
+            return _load_cached_response(answer_path, "Chave GEMINI_API_KEY ausente")
         raise RuntimeError(
             "Chave GEMINI_API_KEY não encontrada no arquivo .env. "
             "Configure GEMINI_API_KEY antes de executar a etapa da LLM."
         )
 
-    primary_model = os.getenv("GEMINI_MODEL", "gemini-3.8-flash").strip()
-    candidate_models = list(
-        dict.fromkeys(
-            [
-                primary_model,
-                "gemini-3.8-flash",
-                "gemini-3.5-flash-lite",
-                "gemini-flash-latest",
-            ]
-        )
-    )
+    candidate_models = [
+        "gemini-2.5-flash",
+        "gemini-2.5-flash-lite",
+        "gemini-flash-latest",
+    ]
 
     retry_opts = getattr(types, "HttpRetryOptions", None)
-    http_kwargs: dict[str, Any] = {"api_version": "v1beta", "timeout": 15000}
+    http_kwargs: dict[str, Any] = {"api_version": "v1beta", "timeout": 20000}
     if retry_opts is not None:
         http_kwargs["retry_options"] = retry_opts(attempts=1)
 
@@ -845,41 +850,84 @@ def call_gemini_api(
     last_error: Exception | None = None
 
     for model_name in candidate_models:
-        try:
-            response = None
-            if hasattr(client, "interactions") and hasattr(client.interactions, "create"):
-                try:
-                    response = client.interactions.create(model=model_name, input=prompt)
-                except Exception as inter_exc:  # noqa: BLE001
-                    inter_msg = str(inter_exc).lower()
-                    if hasattr(client, "models") and hasattr(client.models, "generate_content") and any(
-                        tok in inter_msg for tok in ("400", "404", "not found", "unsupported", "invalid")
-                    ):
-                        response = client.models.generate_content(model=model_name, contents=prompt)
-                    else:
-                        raise
-            else:
-                response = client.models.generate_content(model=model_name, contents=prompt)
+        for attempt in range(1, 4):
+            try:
+                if hasattr(client, "models") and hasattr(client.models, "generate_content"):
+                    response = client.models.generate_content(
+                        model=model_name,
+                        contents=prompt,
+                    )
+                else:
+                    response = client.interactions.create(
+                        model=model_name,
+                        input=prompt,
+                    )
 
-            text = _extract_gemini_text(response)
-            answer_path = out_dir / "resposta_llm.md"
-            if model_name == primary_model:
+                text = _extract_gemini_text(response)
                 header_comment = f"<!-- Modelo utilizado: {model_name} -->"
-            else:
-                header_comment = (
-                    f"<!-- Modelo configurado: {primary_model} | "
-                    f"Modelo efetivo (fallback apos erro transitorio): {model_name} -->"
-                )
-            answer_path.write_text(f"{header_comment}\n\n{text}\n", encoding="utf-8")
-            return text, model_name
-        except Exception as exc:  # noqa: BLE001
-            last_error = exc
-            continue
+                answer_path.write_text(f"{header_comment}\n\n{text}\n", encoding="utf-8")
+                return text, model_name
+            except Exception as exc:  # noqa: BLE001
+                last_error = exc
+                if attempt < 3 and _is_transient_network_or_ssl_error(exc):
+                    time.sleep(2)
+                    continue
+                break
+
+    if answer_path.exists():
+        try:
+            return _load_cached_response(
+                answer_path,
+                f"Falha na conexão com a API Gemini ({last_error})",
+            )
+        except RuntimeError:
+            pass
 
     raise RuntimeError(
-        f"Falha ao consultar a API Gemini após tentar os modelos {candidate_models}. "
-        f"Último erro: {last_error}"
+        f"Falha ao consultar a API Gemini após tentar os modelos {candidate_models} "
+        f"e nenhum cache válido encontrado em {answer_path}. Último erro: {last_error}"
     )
+
+
+def _is_transient_network_or_ssl_error(exc: Exception) -> bool:
+    """Identifica ssl.SSLError ou erros transitórios de rede/API para retry."""
+    cur: BaseException | None = exc
+    while cur is not None:
+        if isinstance(cur, (ssl.SSLError, TimeoutError, ConnectionError, OSError)):
+            return True
+        cur = cur.__cause__ or cur.__context__
+
+    msg = str(exc).lower()
+    transient_tokens = (
+        "unexpected_eof_while_reading",
+        "ssl",
+        "eof occurred in violation of protocol",
+        "connection",
+        "timed out",
+        "timeout",
+        "503",
+        "504",
+        "429",
+        "unavailable",
+        "deadline_exceeded",
+        "resource_exhausted",
+        "overloaded",
+    )
+    return any(tok in msg for tok in transient_tokens)
+
+
+def _load_cached_response(answer_path: Path, reason: str) -> tuple[str, str]:
+    """Carrega resposta em cache em disco exibindo aviso explícito."""
+    raw = answer_path.read_text(encoding="utf-8").strip()
+    clean = re.sub(r"^<!--.*?-->\s*", "", raw, flags=re.DOTALL).strip()
+    if not clean:
+        raise RuntimeError(f"{reason} e o arquivo {answer_path} está vazio.")
+    aviso = (
+        f"[AVISO] {reason}. Utilizando a resposta em cache salva na execução anterior ({answer_path})."
+    )
+    warnings.warn(aviso, RuntimeWarning, stacklevel=2)
+    print(aviso)
+    return clean, "cache local (outputs/resposta_llm.md)"
 
 
 def run_full_pipeline(
